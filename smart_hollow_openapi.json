@@ -1,0 +1,332 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Smart-Hollow Editing API",
+        "version": "0.1.0",
+        "description": "API for surgical code editing using Smart Hollow context expansion."
+    },
+    "servers": [
+        {
+            "url": "https://nonpantheistic-madonna-yearlong.ngrok-free.dev",
+            "description": "Ngrok Tunnel to Local Hands"
+        }
+    ],
+    "paths": {
+        "/read_file": {
+            "post": {
+                "summary": "read_file",
+                "description": "Reads a file and returns a Smart Hollow view where relevant code blocks are expanded based on the query and others are hidden.",
+                "operationId": "read_file",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/expand_block": {
+            "post": {
+                "summary": "expand_block",
+                "description": "Explicitly expands a specific block by its ID, bypassing the semantic auto-expansion logic.",
+                "operationId": "expand_block",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExpandRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/edit_blocks": {
+            "post": {
+                "summary": "edit_blocks",
+                "description": "Surgically replaces the content of multiple code blocks across multiple files in a single tool call. Supports 'Recursive Stitching' placeholder tags.",
+                "operationId": "edit_blocks",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BatchEditRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/search_project": {
+            "post": {
+                "summary": "search_project",
+                "description": "Ranks all indexed code blocks across all files against the query and returns the most relevant ones.",
+                "operationId": "search_project",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SearchRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/index_project": {
+            "post": {
+                "summary": "index_project",
+                "description": "Recursively indexes all Python files in the specified directory.",
+                "operationId": "index_project",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IndexRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dependency_view": {
+            "post": {
+                "summary": "dependency_view",
+                "description": "Advanced view that uses semantic search to find the target scope, then applies dataflow analysis to show only lines that are dependencies of or depend on the target. Returns a mathematically precise slice of the code.",
+                "operationId": "dependency_view",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReadRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "sliced_content": {
+                                            "type": "string",
+                                            "description": "The dependency-sliced view of the file"
+                                        },
+                                        "target_block": {
+                                            "type": "string",
+                                            "description": "The ID of the target block identified by semantic search"
+                                        },
+                                        "target_lines": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "description": "Line numbers of the target code"
+                                        },
+                                        "backward_deps": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "description": "Lines that the target depends on"
+                                        },
+                                        "forward_deps": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            },
+                                            "description": "Lines that depend on the target"
+                                        },
+                                        "reduction": {
+                                            "type": "string",
+                                            "description": "Percentage of lines hidden"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "SearchRequest": {
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "title": "Query",
+                        "description": "The search term or user intent."
+                    },
+                    "top_k": {
+                        "type": "integer",
+                        "title": "Top K",
+                        "default": 5,
+                        "description": "Number of top results to return."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "query"
+                ]
+            },
+            "IndexRequest": {
+                "properties": {
+                    "directory_path": {
+                        "type": "string",
+                        "title": "Directory Path",
+                        "description": "Absolute path to the directory to index."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "directory_path"
+                ]
+            },
+            "BatchEditRequest": {
+                "properties": {
+                    "edits": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EditItem"
+                        },
+                        "description": "List of surgical edits to apply."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "edits"
+                ]
+            },
+            "EditItem": {
+                "properties": {
+                    "filepath": {
+                        "type": "string",
+                        "title": "Filepath",
+                        "description": "Absolute path to the file."
+                    },
+                    "block_id": {
+                        "type": "string",
+                        "title": "Block Id",
+                        "description": "The unique ID of the code block."
+                    },
+                    "new_code": {
+                        "type": "string",
+                        "title": "New Code",
+                        "description": "The replacement code (supports placeholders)."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "filepath",
+                    "block_id",
+                    "new_code"
+                ]
+            },
+            "ExpandRequest": {
+                "properties": {
+                    "filepath": {
+                        "type": "string",
+                        "title": "Filepath"
+                    },
+                    "block_id": {
+                        "type": "string",
+                        "title": "Block Id"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "filepath",
+                    "block_id"
+                ]
+            },
+            "ReadRequest": {
+                "properties": {
+                    "filepath": {
+                        "type": "string",
+                        "title": "Filepath"
+                    },
+                    "query": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Query",
+                        "description": "User intent to trigger auto-expansion."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "filepath"
+                ]
+            }
+        }
+    }
+}
